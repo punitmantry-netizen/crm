@@ -519,6 +519,13 @@
       flex-direction: column;
       gap: 11px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .lead-card:active {
+      transform: scale(0.99);
+      border-color: #6366f1;
     }
 
     .lead-card.due { border-left: 6px solid #f59e0b; }
@@ -581,15 +588,27 @@
       word-break: break-word;
     }
 
-    .touch-box {
+    .history-preview-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       background: #eef2ff;
       border: 1px solid #c7d2fe;
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13.5px;
-      color: #1e1b4b;
-      line-height: 1.4;
-      word-break: break-word;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #3730a3;
+    }
+
+    .history-count-pill {
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
     }
 
     .lead-actions {
@@ -627,11 +646,23 @@
 
     .lead-footer {
       display: flex;
-      justify-content: flex-end;
-      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       border-top: 1px solid #e2e8f0;
       padding-top: 10px;
       margin-top: 2px;
+    }
+
+    .tap-hint {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #6366f1;
+    }
+
+    .footer-btns {
+      display: flex;
+      gap: 12px;
     }
 
     .text-btn {
@@ -645,6 +676,71 @@
     }
 
     .text-btn.danger { color: #dc2626; }
+
+    /* Follow-Up History Timeline inside Modal */
+    .history-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .history-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #4f46e5;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .history-item.call {
+      border-left-color: #4f46e5;
+    }
+
+    .history-item.message {
+      border-left-color: #10b981;
+    }
+
+    .history-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-type-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .history-type-badge.call {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .history-type-badge.message {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .history-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .history-note {
+      font-size: 14.5px;
+      color: #0f172a;
+      margin-top: 3px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
 
     /* Enlarged Table View */
     .table-wrap {
@@ -720,7 +816,7 @@
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
     }
 
-    /* Full-Screen High-Visibility Entry Modal for Customer Data */
+    /* Full-Screen High-Visibility Modal */
     .modal-backdrop.fullscreen-modal {
       padding: 0;
       background: #ffffff;
@@ -1116,14 +1212,35 @@
     <!-- Results Count Bar -->
     <div class="results-header">
       <span id="resultsCountLabel">Showing 0 Records</span>
-      <span class="swipe-hint">↑ Swipe up at bottom to sync</span>
+      <span class="swipe-hint">Tap any card for history</span>
     </div>
 
     <!-- Output Container -->
     <div id="outputContainer" class="records-area"></div>
   </div>
 
-  <!-- Full-Screen Large-Visibility Modal: Record / Edit Visitor (Priority & Follow-up Time Removed; Voice Mic Added) -->
+  <!-- Full-Screen Modal: Customer Follow-Up History Timeline -->
+  <div id="historyModal" class="modal-backdrop fullscreen-modal">
+    <div class="modal-box">
+      <div class="fullscreen-header">
+        <span class="modal-title" id="historyModalTitle">Follow-Up History</span>
+        <button type="button" class="close-btn" data-close="historyModal">✕</button>
+      </div>
+      <div class="fullscreen-body">
+        <div id="historyCustomerCard" style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; margin-bottom:14px;"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+          <button type="button" id="btnHistoryLogCall" class="action-btn primary" style="grid-column:span 1;">📞 Log Call</button>
+          <button type="button" id="btnHistoryLogMsg" class="action-btn wa">💬 Log Message</button>
+        </div>
+
+        <div style="font-size:14px; font-weight:800; color:#1e293b; margin-bottom:6px;" id="historyListTitle">Interaction Timeline</div>
+        <div id="historyTimeline" class="history-timeline"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Large-Visibility Modal: Record / Edit Visitor -->
   <div id="visitorModal" class="modal-backdrop fullscreen-modal">
     <div class="modal-box">
       <div class="fullscreen-header">
@@ -1212,11 +1329,11 @@
     </div>
   </div>
 
-  <!-- Modal: Touchpoint Follow-up -->
+  <!-- Modal: Touchpoint Follow-up (Supports Call OR Message) -->
   <div id="touchModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-head">
-        <span class="modal-title">Log Follow-up Call</span>
+        <span class="modal-title" id="touchModalTitle">Log Follow-Up</span>
         <button type="button" class="close-btn" data-close="touchModal">✕</button>
       </div>
       <form id="touchForm">
@@ -1224,8 +1341,16 @@
         <p id="touchLeadLabel" style="font-size:14px; font-weight:700; color:#4f46e5; margin-bottom:10px;"></p>
 
         <div class="field">
-          <label style="font-size:13px;">Call / Meeting Summary *</label>
-          <textarea id="tNote" rows="3" required placeholder="Customer response, quotation status..." style="font-size:16px;"></textarea>
+          <label style="font-size:13px;">Interaction Type *</label>
+          <select id="tType" style="font-size:16px; font-weight:700;">
+            <option value="Call">📞 Phone Call Made</option>
+            <option value="Message">💬 WhatsApp / Message Sent</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label style="font-size:13px;">Summary / Notes *</label>
+          <textarea id="tNote" rows="3" required placeholder="What was discussed or sent?" style="font-size:16px;"></textarea>
         </div>
 
         <div class="row-2">
@@ -1245,7 +1370,7 @@
           </div>
         </div>
 
-        <button type="submit" id="btnSaveTouch" class="submit-btn" style="background:#059669; font-size:16px; padding:14px;">Save Follow-up</button>
+        <button type="submit" id="btnSaveTouch" class="submit-btn" style="background:#059669; font-size:16px; padding:14px;">Save Follow-Up</button>
       </form>
     </div>
   </div>
@@ -1346,6 +1471,8 @@
       ];
 
       var records = [];
+      var historyMap = {}; // { leadId: [{ type: 'Call'|'Message', date: 'YYYY-MM-DD', note: '...' }] }
+      var activeHistoryLeadId = null;
       var customReps = ["Vinit Mantry", "Punit Mantry", "Lipu"];
       var customAreas = CUTTACK_AREAS.slice();
       var currentView = "cards";
@@ -1373,7 +1500,42 @@
         if (rSaved) customReps = JSON.parse(rSaved);
         var aSaved = store.get("lf_cuttack_areas", null);
         if (aSaved) customAreas = JSON.parse(aSaved);
+        var hSaved = store.get("lf_followup_history", null);
+        if (hSaved) historyMap = JSON.parse(hSaved);
       } catch (e) {}
+
+      function saveHistoryStore() {
+        store.set("lf_followup_history", JSON.stringify(historyMap));
+      }
+
+      function getLeadHistory(item) {
+        var list = (historyMap[item.id] && Array.isArray(historyMap[item.id])) ? historyMap[item.id].slice() : [];
+        // Include Supabase last_follow_up entry if not already in history
+        if (item.lastTouchDate && item.lastTouchNote) {
+          var exists = list.some(function(h) {
+            return h.date === item.lastTouchDate && h.note === item.lastTouchNote;
+          });
+          if (!exists) {
+            list.unshift({
+              type: (item.lastTouchNote.toLowerCase().indexOf("whatsapp") !== -1 || item.lastTouchNote.toLowerCase().indexOf("message") !== -1) ? "Message" : "Call",
+              date: item.lastTouchDate,
+              note: item.lastTouchNote
+            });
+          }
+        }
+        return list;
+      }
+
+      function addHistoryEntry(leadId, type, note, dateStr) {
+        if (!leadId) return;
+        if (!historyMap[leadId]) historyMap[leadId] = [];
+        historyMap[leadId].unshift({
+          type: type === "Message" ? "Message" : "Call",
+          date: dateStr || todayStr(),
+          note: note || (type === "Message" ? "WhatsApp message sent" : "Phone call made")
+        });
+        saveHistoryStore();
+      }
 
       function getUrl() {
         var saved = store.get("lf_sb_url", DEFAULT_URL);
@@ -1646,21 +1808,33 @@
         var isOver = r.followUpDate && r.followUpDate < today && r.stage !== "Converted" && r.stage !== "Lost";
         var cls = "lead-card" + (isDue ? " due" : "") + (isOver ? " overdue" : "");
         var cleanPhone = (r.phone || "").replace(/[^0-9]/g, "");
+        var hist = getLeadHistory(r);
+        var lastEntry = hist.length > 0 ? hist[0] : null;
 
         var phoneBtns = cleanPhone ? (
-          '<a href="tel:' + cleanPhone + '" class="action-btn">📞 Call</a>' +
-          '<a href="https://wa.me/91' + cleanPhone + '?text=' + encodeURIComponent("Hello " + r.customerName + ", following up from Maheswari Stones & Ceramics regarding: " + r.requirement) + '" target="_blank" class="action-btn wa">💬 WhatsApp</a>'
+          '<a href="tel:' + cleanPhone + '" class="action-btn" data-auto-log="Call" data-id="' + r.id + '">📞 Call</a>' +
+          '<a href="https://wa.me/91' + cleanPhone + '?text=' + encodeURIComponent("Hello " + r.customerName + ", following up from Maheswari Stones & Ceramics regarding: " + r.requirement) + '" target="_blank" class="action-btn wa" data-auto-log="Message" data-id="' + r.id + '">💬 WhatsApp</a>'
         ) : "";
 
-        var touchHtml = r.lastTouchDate ? (
-          '<div class="touch-box"><strong>Last Call (' + escapeHtml(r.lastTouchDate) + '):</strong> ' + escapeHtml(r.lastTouchNote) + '</div>'
-        ) : "";
+        var historyPreview = lastEntry ? (
+          '<div class="history-preview-bar">' +
+            '<span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+              (lastEntry.type === "Message" ? "💬 Msg" : "📞 Call") + ' (' + escapeHtml(lastEntry.date) + '): ' + escapeHtml(lastEntry.note) +
+            '</span>' +
+            '<span class="history-count-pill">' + hist.length + '</span>' +
+          '</div>'
+        ) : (
+          '<div class="history-preview-bar" style="background:#f8fafc; border-color:#e2e8f0; color:#64748b;">' +
+            '<span>No follow-up history yet</span>' +
+            '<span class="history-count-pill" style="background:#94a3b8;">0</span>' +
+          '</div>'
+        );
 
         var remarksHtml = r.remarks ? (
           '<div class="remarks-line"><strong>Notes:</strong> ' + escapeHtml(r.remarks) + '</div>'
         ) : "";
 
-        return '<div class="' + cls + '">' +
+        return '<div class="' + cls + '" data-open-history="' + r.id + '">' +
           '<div class="lead-top">' +
             '<div style="min-width:0; flex:1;">' +
               '<div class="lead-name">' + escapeHtml(r.customerName) + '</div>' +
@@ -1671,17 +1845,59 @@
           '</div>' +
           '<div class="req-box">' + escapeHtml(r.requirement) + '</div>' +
           remarksHtml +
-          touchHtml +
+          historyPreview +
           '<div class="lead-meta">⏰ Follow-up: <strong>' + escapeHtml(r.followUpDate || "Not set") + '</strong></div>' +
           '<div class="lead-actions">' +
-            '<button type="button" class="action-btn primary" data-action="touch" data-id="' + r.id + '">📞 Log Follow-up Call</button>' +
+            '<button type="button" class="action-btn primary" data-action="touch" data-id="' + r.id + '">📞 Log Follow-up Call / Msg</button>' +
             phoneBtns +
           '</div>' +
           '<div class="lead-footer">' +
-            '<button type="button" class="text-btn" data-action="edit" data-id="' + r.id + '">✏️ Edit</button>' +
-            '<button type="button" class="text-btn danger" data-action="del" data-id="' + r.id + '">🗑️ Delete</button>' +
+            '<span class="tap-hint">Tap card to view history ›</span>' +
+            '<div class="footer-btns">' +
+              '<button type="button" class="text-btn" data-action="edit" data-id="' + r.id + '">✏️ Edit</button>' +
+              '<button type="button" class="text-btn danger" data-action="del" data-id="' + r.id + '">🗑️ Delete</button>' +
+            '</div>' +
           '</div>' +
         '</div>';
+      }
+
+      function openHistoryModal(id) {
+        var item = records.find(function(r) { return r.id === id; });
+        if (!item) return;
+        activeHistoryLeadId = id;
+
+        document.getElementById("historyModalTitle").textContent = item.customerName;
+        document.getElementById("historyCustomerCard").innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
+            '<div>' +
+              '<div style="font-size:17px; font-weight:800; color:#0f172a;">' + escapeHtml(item.customerName) + '</div>' +
+              '<div style="font-size:13px; color:#475569; margin-top:2px;">📍 ' + escapeHtml(item.area || "Cuttack") + ' • Rep: <strong>' + escapeHtml(item.salesPerson) + '</strong></div>' +
+              (item.phone ? '<div style="font-size:13px; color:#475569; margin-top:2px;">📱 ' + escapeHtml(item.phone) + '</div>' : '') +
+            '</div>' +
+            '<span class="stage-badge ' + escapeHtml(item.stage) + '">' + escapeHtml(item.stage) + '</span>' +
+          '</div>' +
+          '<div style="margin-top:8px; padding:9px 10px; background:#f8fafc; border-radius:8px; font-size:14px; font-weight:600;">' + escapeHtml(item.requirement) + '</div>';
+
+        var hist = getLeadHistory(item);
+        document.getElementById("historyListTitle").textContent = "Interaction Timeline (" + hist.length + ")";
+
+        var tl = document.getElementById("historyTimeline");
+        if (hist.length === 0) {
+          tl.innerHTML = '<div class="empty-state">No calls or messages logged for this customer yet.<br><br>Tap <strong>Log Call</strong> or <strong>Log Message</strong> above, or tap Call/WhatsApp on the card.</div>';
+        } else {
+          tl.innerHTML = hist.map(function(h) {
+            var isMsg = h.type === "Message";
+            return '<div class="history-item ' + (isMsg ? "message" : "call") + '">' +
+              '<div class="history-item-top">' +
+                '<span class="history-type-badge ' + (isMsg ? "message" : "call") + '">' + (isMsg ? "💬 Message Sent" : "📞 Call Made") + '</span>' +
+                '<span class="history-date">📅 ' + escapeHtml(h.date) + '</span>' +
+              '</div>' +
+              '<div class="history-note">' + escapeHtml(h.note) + '</div>' +
+            '</div>';
+          }).join("");
+        }
+
+        openModal("historyModal");
       }
 
       function render() {
@@ -1778,7 +1994,7 @@
 
         if (currentView === "table") {
           var rows = filtered.map(function(r) {
-            return '<tr>' +
+            return '<tr data-open-history="' + r.id + '" style="cursor:pointer;">' +
               '<td><strong style="font-size:15px;color:#0f172a;">' + escapeHtml(r.customerName) + '</strong><br><span style="color:#475569;font-size:12px;">📍 ' + escapeHtml(r.area || "Cuttack") + ' • ' + escapeHtml(r.salesPerson) + '</span></td>' +
               '<td><span class="stage-badge ' + escapeHtml(r.stage) + '">' + escapeHtml(r.stage) + '</span></td>' +
               '<td style="font-weight:700;">' + escapeHtml(r.followUpDate || "None") + '</td>' +
@@ -1843,13 +2059,15 @@
         if (bodyEl) bodyEl.scrollTop = 0;
       }
 
-      function openTouchForm(id) {
+      function openTouchForm(id, defaultType) {
         var item = records.find(function(r) { return r.id === id; });
         if (!item) return;
         document.getElementById("notifPopover").classList.remove("open");
         document.getElementById("touchForm").reset();
         document.getElementById("touchLeadId").value = item.id;
         document.getElementById("touchLeadLabel").textContent = item.customerName + " (" + (item.area || "Cuttack") + ")";
+        document.getElementById("tType").value = defaultType || "Call";
+        document.getElementById("touchModalTitle").textContent = defaultType === "Message" ? "Log Message Sent" : "Log Follow-Up Call";
         document.getElementById("tStage").value = item.stage;
         openModal("touchModal");
       }
@@ -1931,6 +2149,46 @@
 
       document.addEventListener("click", function(e) {
         var target = e.target;
+
+        // Auto-log direct Call / WhatsApp button taps into Follow-Up History
+        var autoLogEl = target.closest("[data-auto-log]");
+        if (autoLogEl) {
+          var logType = autoLogEl.getAttribute("data-auto-log");
+          var logId = autoLogEl.getAttribute("data-id");
+          var noteText = logType === "Message" ? "WhatsApp message opened & sent" : "Phone call dialed from app";
+          addHistoryEntry(logId, logType, noteText, todayStr());
+          var lead = records.find(function(r) { return r.id === logId; });
+          if (lead) {
+            lead.lastTouchDate = todayStr();
+            lead.lastTouchNote = noteText;
+            store.set("lf_records_cache", JSON.stringify(records));
+            fetch(getUrl() + "/rest/v1/visitors?id=eq." + encodeURIComponent(logId), {
+              method: "PATCH",
+              headers: {
+                "apikey": getKey(),
+                "Authorization": "Bearer " + getKey(),
+                "Content-Type": "application/json",
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify({
+                last_follow_up_date: todayStr(),
+                last_follow_up_remarks: noteText
+              })
+            }).catch(function() {});
+          }
+          setTimeout(render, 200);
+          return;
+        }
+
+        // Quick Log Call / Message inside History Modal
+        if (target.closest("#btnHistoryLogCall")) {
+          if (activeHistoryLeadId) openTouchForm(activeHistoryLeadId, "Call");
+          return;
+        }
+        if (target.closest("#btnHistoryLogMsg")) {
+          if (activeHistoryLeadId) openTouchForm(activeHistoryLeadId, "Message");
+          return;
+        }
 
         // Voice Microphone Buttons
         if (target.closest("#btnMicName")) {
@@ -2078,10 +2336,17 @@
           if (act === "edit") {
             openVisitorForm(id);
           } else if (act === "touch") {
-            openTouchForm(id);
+            openTouchForm(id, "Call");
           } else if (act === "del") {
             openPinDeleteModal(id);
           }
+          return;
+        }
+
+        // Clicking anywhere else on a customer card (or table row) opens Follow-Up History
+        var cardEl = target.closest("[data-open-history]");
+        if (cardEl && !target.closest("button") && !target.closest("a")) {
+          openHistoryModal(cardEl.getAttribute("data-open-history"));
           return;
         }
       });
@@ -2108,6 +2373,8 @@
         } catch (err) {}
 
         records = records.filter(function(r) { return r.id !== id; });
+        delete historyMap[id];
+        saveHistoryStore();
         store.set("lf_records_cache", JSON.stringify(records));
         closeModal("pinModal");
         render();
@@ -2221,9 +2488,13 @@
 
         var id = document.getElementById("touchLeadId").value;
         var today = todayStr();
+        var type = document.getElementById("tType").value || "Call";
         var note = document.getElementById("tNote").value.trim();
         var nextDate = document.getElementById("tNextDate").value || null;
         var stage = document.getElementById("tStage").value;
+
+        var prefixedNote = (type === "Message" ? "[Message] " : "[Call] ") + note;
+        addHistoryEntry(id, type, note, today);
 
         try {
           await fetch(getUrl() + "/rest/v1/visitors?id=eq." + encodeURIComponent(id), {
@@ -2236,7 +2507,7 @@
             },
             body: JSON.stringify({
               last_follow_up_date: today,
-              last_follow_up_remarks: note,
+              last_follow_up_remarks: prefixedNote,
               follow_up_date: nextDate,
               status: stage
             })
@@ -2246,16 +2517,21 @@
         var item = records.find(function(r) { return r.id === id; });
         if (item) {
           item.lastTouchDate = today;
-          item.lastTouchNote = note;
+          item.lastTouchNote = prefixedNote;
           item.followUpDate = nextDate || "";
           item.stage = stage;
         }
 
         store.set("lf_records_cache", JSON.stringify(records));
-        btn.textContent = "Save Follow-up";
+        btn.textContent = "Save Follow-Up";
         btn.disabled = false;
         closeModal("touchModal");
         render();
+
+        // Refresh open history modal if currently viewing this customer
+        if (document.getElementById("historyModal").classList.contains("open") && activeHistoryLeadId === id) {
+          openHistoryModal(id);
+        }
       });
 
       document.getElementById("dbForm").addEventListener("submit", function(e) {
